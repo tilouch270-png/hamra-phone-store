@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نسقو جهازي - Hamra Phone Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QR Code Generator Library (qrcodejs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: '#1550b8',
+                        'royal-dark': '#0f3c8e',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+        .sidebar-active {
+            background-color: #ffffff;
+            color: #1550b8;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-enter { animation: toastIn 0.25s ease-out; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #qrPrintArea, #qrPrintArea * { visibility: visible; }
+            #qrPrintArea {
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                width: 340px;
+                height: fit-content;
+                box-shadow: none !important;
+                border: 2px solid #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-[1px]"></div>
+
+    <div class="min-h-screen flex">
+        <!-- Right Sidebar (RTL) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-64 bg-royal text-white flex flex-col justify-between p-4 transition-transform duration-300 translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+            <div>
+                <!-- Brand -->
+                <div class="flex items-center justify-between px-2 pt-2 pb-6">
+                    <div>
+                        <h1 class="text-2xl font-extrabold tracking-tight">نسقو</h1>
+                        <p class="text-[11px] text-blue-200 font-bold -mt-1">جهازي • إدارة الصيانة</p>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="space-y-1.5">
+                    <button onclick="switchTab('board')" data-tab="board" class="nav-btn sidebar-active w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-table-columns w-4"></i>اللوحة</span>
+                        <span id="sidebarCountBadge" class="hidden text-[11px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('track')" data-tab="track" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <i class="fa-solid fa-qrcode w-4"></i>تتبع جهاز
+                    </button>
+                    <button onclick="switchTab('customers')" data-tab="customers" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <i class="fa-solid fa-users w-4"></i>العملاء
+                    </button>
+                    <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <i class="fa-solid fa-chart-column w-4"></i>التقارير
+                    </button>
+                    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <i class="fa-solid fa-gear w-4"></i>الإعداد
+                    </button>
+                    <button onclick="switchTab('account')" data-tab="account" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all hover:bg-white/10">
+                        <i class="fa-regular fa-user w-4"></i>حسابي
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Store Card Footer -->
+            <div class="bg-white/10 rounded-2xl p-3.5 text-xs">
+                <p id="sidebarStoreName" class="font-extrabold truncate">Hamra Phone Store</p>
+                <p id="sidebarStoreAddress" class="text-blue-200 truncate mt-0.5">Lamta, Monastir, Tunisia</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <span id="headerStoreName" class="font-extrabold text-slate-900 truncate text-sm sm:text-base">Hamra Phone Store</span>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>مباشر
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="headerAuthBtn" onclick="openAuthModal('login')" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-full transition-all">
+                        <i class="fa-solid fa-right-to-bracket text-royal"></i>
+                        <span class="hidden sm:inline">تسجيل الدخول</span>
+                    </button>
+                    <button onclick="openAddModal()" class="bg-royal hover:bg-royal-dark text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>جهاز جديد</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Tabs Container -->
+            <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+                <!-- TAB 1: BOARD -->
+                <section id="tab-board" class="tab-content space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 id="boardHeading" class="text-xl sm:text-2xl font-extrabold text-slate-900">لا أجهزة في المحل</h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="loadDemoData()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-full transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles text-royal"></i>
+                                تحميل بيانات تجريبية
+                            </button>
+                            <button onclick="openAddModal()" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                جهاز جديد
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                            <span class="text-xs font-bold text-slate-400">إجمالي الأجهزة</span>
+                            <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                            <span class="text-xs font-bold text-amber-600">قيد العمل / جديد</span>
+                            <p id="statActive" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                            <span class="text-xs font-bold text-emerald-600">جاهز للاستلام</span>
+                            <p id="statReady" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                            <span class="text-xs font-bold text-slate-500">تم التسليم</span>
+                            <p id="statDelivered" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Search & Filter -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="searchInput" oninput="renderBoard()" type="text" placeholder="رقم الجهاز أو اسم العميل أو هاتفه..."
+                                class="w-full bg-white border border-slate-200 rounded-full pr-10 pl-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                        </div>
+                        <select id="statusFilter" onchange="renderBoard()" class="bg-white border border-slate-200 rounded-full px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-royal">
+                            <option value="all">كل الحالات</option>
+                            <option value="new">جديد</option>
+                            <option value="in_progress">قيد الصيانة</option>
+                            <option value="ready">جاهز للاستلام</option>
+                            <option value="delivered">تم التسليم</option>
+                        </select>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="bg-white rounded-3xl border border-slate-200 p-10 sm:p-14 text-center">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-3xl mb-4">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900">لم يصل أي جهاز بعد</h3>
+                        <p class="text-sm text-slate-500 mt-1.5 max-w-sm mx-auto">عند وصول أول جهاز سجّله هنا، ويصل رابط المتابعة وبطاقة QR إلى عميلك على واتساب.</p>
+                        <button onclick="openAddModal()" class="mt-5 bg-royal hover:bg-royal-dark text-white text-sm font-bold px-6 py-2.5 rounded-full shadow-sm transition-all inline-flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            جهاز جديد
+                        </button>
+                    </div>
+
+                    <!-- Devices List -->
+                    <div id="devicesContainer" class="space-y-3"></div>
+                </section>
+
+                <!-- TAB 2: TRACK DEVICE -->
+                <section id="tab-track" class="tab-content hidden space-y-5 fade-in">
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-royal flex items-center justify-center text-2xl mb-3">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-slate-900">تتبع حالة الجهاز</h2>
+                        <p class="text-sm text-slate-500 mt-1">أدخل رقم التذكرة (مثال: HP-4821) لمعرفة حالة الصيانة مباشرة.</p>
+                        <form onsubmit="handleTrackSearch(event)" class="max-w-md mx-auto mt-5 flex gap-2">
+                            <input id="trackInput" type="text" placeholder="مثال: HP-4821"
+                                class="flex-1 bg-slate-50 border border-slate-200 rounded-full px-4 py-2.5 text-sm font-mono font-bold text-center focus:outline-none focus:border-royal">
+                            <button type="submit" class="bg-royal hover:bg-royal-dark text-white text-sm font-bold px-6 py-2.5 rounded-full transition-all">بحث</button>
+                        </form>
+                    </div>
+                    <div id="trackResultContainer"></div>
+                </section>
+
+                <!-- TAB 3: CUSTOMERS -->
+                <section id="tab-customers" class="tab-content hidden space-y-4 fade-in">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-extrabold text-slate-900">العملاء</h2>
+                        <span id="customersCountBadge" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-700">
+                            <i class="fa-solid fa-users text-royal"></i><span>0 عميل</span>
+                        </span>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-slate-50 text-slate-500 text-xs font-extrabold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5">الاسم</th>
+                                        <th class="px-5 py-3.5">الهاتف</th>
+                                        <th class="px-5 py-3.5">عدد الأجهزة</th>
+                                        <th class="px-5 py-3.5">آخر جهاز</th>
+                                        <th class="px-5 py-3.5 text-center">تواصل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <div id="customersEmpty" class="p-10 text-center text-slate-400 text-sm font-bold">لا يوجد عملاء مسجلين بعد</div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: REPORTS -->
+                <section id="tab-reports" class="tab-content hidden space-y-5 fade-in">
+                    <h2 class="text-xl font-extrabold text-slate-900">التقارير والإيرادات</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                            <span class="text-xs font-bold text-slate-400">إجمالي التقديرات</span>
+                            <p id="reportTotalRev" class="text-2xl font-extrabold text-slate-900 mt-1">0.000 د.ت</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                            <span class="text-xs font-bold text-emerald-600">مكتملة / جاهزة</span>
+                            <p id="reportCompletedRev" class="text-2xl font-extrabold text-emerald-600 mt-1">0.000 د.ت</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                            <span class="text-xs font-bold text-amber-600">قيد الانتظار</span>
+                            <p id="reportPendingRev" class="text-2xl font-extrabold text-amber-600 mt-1">0.000 د.ت</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6">
+                        <h3 class="text-base font-extrabold text-slate-900 mb-4">توزيع الحالات</h3>
+                        <div id="statusBarsContainer" class="space-y-4"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: SETTINGS -->
+                <section id="tab-settings" class="tab-content hidden space-y-5 fade-in">
+                    <h2 class="text-xl font-extrabold text-slate-900">إعدادات المحل</h2>
+                    <form id="settingsForm" onsubmit="saveSettings(event)" class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">اسم المحل</label>
+                                <input id="settingStoreName" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-royal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">رقم واتساب المحل</label>
+                                <input id="settingStorePhone" type="text" dir="ltr" placeholder="+216 22 000 000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-royal">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">عنوان المحل</label>
+                            <input id="settingStoreAddress" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-royal">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">رابط الموقع العام (اختياري لروابط QR)</label>
+                            <input id="settingPublicUrl" type="url" dir="ltr" placeholder="https://example.com/hamra-phone-store.html" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">قالب رسالة واتساب</label>
+                            <textarea id="settingWaTemplate" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal"></textarea>
+                            <p class="text-[11px] text-slate-400 mt-1">المتغيرات المتاحة: {customer}، {device}، {id}، {status}، {price}، {store}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button type="submit" class="bg-royal hover:bg-royal-dark text-white text-sm font-bold px-6 py-2.5 rounded-full transition-all">حفظ الإعدادات</button>
+                            <button type="button" onclick="resetSettings()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full transition-all">استعادة الافتراضي</button>
+                            <button type="button" onclick="exportData()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-bold px-5 py-2.5 rounded-full transition-all">تصدير نسخة احتياطية</button>
+                            <button type="button" onclick="confirmClearAll()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold px-5 py-2.5 rounded-full transition-all mr-auto">مسح كل البيانات</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- TAB 6: ACCOUNT -->
+                <section id="tab-account" class="tab-content hidden space-y-5 fade-in">
+                    <h2 class="text-xl font-extrabold text-slate-900">حسابي</h2>
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5">
+                        <div id="accountAvatar" class="w-16 h-16 rounded-2xl bg-royal text-white flex items-center justify-center text-2xl font-extrabold shrink-0">H</div>
+                        <div class="text-center sm:text-right flex-1">
+                            <h3 id="accountStoreName" class="text-lg font-extrabold text-slate-900">Hamra Phone Store</h3>
+                            <p id="accountStoreAddress" class="text-sm text-slate-500">Lamta, Monastir, Tunisia</p>
+                            <p id="accountUserEmail" class="hidden text-xs font-bold text-royal mt-1"></p>
+                        </div>
+                        <button id="logoutBtn" onclick="logoutUser()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-5 py-2.5 rounded-full transition-all">تسجيل الخروج</button>
+                    </div>
+                    <div id="accountLoggedOutCard" class="bg-blue-50/70 border border-blue-200 rounded-3xl p-6 text-center space-y-3">
+                        <h4 class="text-base font-extrabold text-slate-900">سجّل دخولك أو افتح حساباً جديداً</h4>
+                        <p class="text-xs text-slate-600 max-w-md mx-auto">يمكنك حفظ بيانات محلك وإدارة تذاكر الصيانة بسهولة.</p>
+                        <div class="flex items-center justify-center gap-3 pt-1">
+                            <button onclick="openAuthModal('login')" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-6 py-2.5 rounded-full transition-all">تسجيل الدخول</button>
+                            <button onclick="openAuthModal('register')" class="bg-white hover:bg-slate-50 text-royal border border-royal/30 text-xs font-bold px-6 py-2.5 rounded-full transition-all">فتح حساب جديد</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD DEVICE -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900">تسجيل جهاز جديد</h3>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addDeviceForm" onsubmit="addDevice(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="inputCustomerName" required type="text" placeholder="اسم العميل *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                    <input id="inputCustomerPhone" required type="text" dir="ltr" placeholder="رقم الهاتف *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="inputDeviceModel" required type="text" placeholder="موديل الجهاز (مثال: iPhone 13) *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                    <input id="inputImei" type="text" dir="ltr" placeholder="IMEI (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-royal">
+                </div>
+                <input id="inputIssue" required type="text" placeholder="وصف العطل أو الخدمة *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="inputPrice" type="number" step="0.5" min="0" placeholder="السعر التقديري (د.ت)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                    <select id="inputStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-royal">
+                        <option value="new">جديد</option>
+                        <option value="in_progress">قيد الصيانة</option>
+                        <option value="ready">جاهز للاستلام</option>
+                        <option value="delivered">تم التسليم</option>
+                    </select>
+                </div>
+                <textarea id="inputNotes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal"></textarea>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full">إلغاء</button>
+                    <button type="submit" class="bg-royal hover:bg-royal-dark text-white text-sm font-bold px-6 py-2.5 rounded-full">حفظ الجهاز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: QR TRACKING CARD -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">بطاقة تتبع QR Code</h3>
+                <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- QR Mode Switcher -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl">
+                <button type="button" data-qrmode="whatsapp" onclick="setQrMode('whatsapp')" class="qr-mode-btn bg-white text-royal text-[11px] font-extrabold py-2 px-1.5 rounded-xl transition-all">واتساب مباشر</button>
+                <button type="button" data-qrmode="info" onclick="setQrMode('info')" class="qr-mode-btn text-slate-600 text-[11px] font-bold py-2 px-1.5 rounded-xl transition-all">بطاقة معلومات</button>
+                <button type="button" data-qrmode="link" onclick="setQrMode('link')" class="qr-mode-btn text-slate-600 text-[11px] font-bold py-2 px-1.5 rounded-xl transition-all">رابط التتبع</button>
+            </div>
+            <p id="qrModeHint" class="text-[11px] text-slate-500 text-center font-medium"></p>
+
+            <!-- Printable Label -->
+            <div id="qrPrintArea" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center space-y-3">
+                <div>
+                    <h4 id="qrStoreName" class="text-base font-extrabold text-royal">Hamra Phone Store</h4>
+                    <p id="qrStoreAddress" class="text-[11px] text-slate-400 font-bold">Lamta, Monastir, Tunisia</p>
+                </div>
+                <div id="qrCodeBox" class="w-[196px] h-[196px] mx-auto flex items-center justify-center bg-white border border-slate-200 rounded-xl p-2"></div>
+                <div class="space-y-1">
+                    <p id="qrTicketId" class="font-mono text-lg font-extrabold text-slate-900">HP-0000</p>
+                    <span id="qrStatusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border"></span>
+                </div>
+                <div class="text-xs text-slate-600 space-y-0.5 pt-2 border-t border-slate-100">
+                    <p><strong id="qrCustomerName"></strong> • <span id="qrDeviceModel"></span></p>
+                    <p id="qrIssue" class="text-slate-500"></p>
+                    <p id="qrPrice" class="font-extrabold text-royal text-sm pt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- Encoded QR Content Preview -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                <p class="text-[11px] font-extrabold text-slate-600 flex items-center justify-between">
+                    <span>البيانات المضمّنة داخل الرمز:</span>
+                    <span id="qrModeBadge" class="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-full text-royal"></span>
+                </p>
+                <p id="qrPayloadPreview" dir="auto" class="text-[11px] font-mono text-slate-700 break-all whitespace-pre-wrap max-h-24 overflow-y-auto bg-white border border-slate-100 rounded-xl p-2"></p>
+                <p id="qrPhoneWarning" class="hidden text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
+                    ⚠️ يرجى إدخال رقم واتساب المحل الحقيقي في تبويب <strong>الإعداد</strong> ليعمل مسح واتساب بشكل صحيح.
+                </p>
+                <p id="qrLinkWarning" class="hidden text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
+                    ⚠️ هذا الموقع مفتوح حالياً في معاينة محلية (رابط مؤقت). لكي يعمل <strong>رابط التتبع</strong> من كاميرا أي هاتف آخر، ارفع الملف على الإنترنت (مثل Netlify أو GitHub Pages) ثم ضع رابط الموقع في تبويب <strong>الإعداد ← رابط الموقع العام</strong>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="printQrLabel()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5"><i class="fa-solid fa-print"></i>طباعة البطاقة</button>
+                <button onclick="copyTrackingLink()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5"><i class="fa-regular fa-copy"></i>نسخ</button>
+                <a id="qrWaShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5"><i class="fa-brands fa-whatsapp"></i>مشاركة واتساب</a>
+                <button onclick="previewCustomerTracking()" class="bg-blue-50 hover:bg-blue-100 text-royal text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5"><i class="fa-solid fa-eye"></i>معاينة العميل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AUTH -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="authModalTitle" class="text-lg font-extrabold text-slate-900">تسجيل الدخول</h3>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
+                <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="bg-white text-royal text-xs font-extrabold py-2.5 rounded-xl transition-all">تسجيل الدخول</button>
+                <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="text-slate-600 text-xs font-bold py-2.5 rounded-xl transition-all">فتح حساب جديد</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
+                <p id="loginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                <input id="loginEmail" required type="email" dir="ltr" placeholder="البريد الإلكتروني" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <input id="loginPassword" required type="password" dir="ltr" placeholder="كلمة المرور" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <button type="submit" class="w-full bg-royal hover:bg-royal-dark text-white text-sm font-bold py-2.5 rounded-full transition-all">دخول</button>
+            </form>
+
+            <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3">
+                <p id="registerError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                <input id="regName" required type="text" placeholder="الاسم الكامل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <input id="regStoreName" required type="text" placeholder="اسم المحل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <input id="regEmail" required type="email" dir="ltr" placeholder="البريد الإلكتروني" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <input id="regPassword" required type="password" minlength="6" dir="ltr" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-royal">
+                <button type="submit" class="w-full bg-royal hover:bg-royal-dark text-white text-sm font-bold py-2.5 rounded-full transition-all">إنشاء الحساب</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM DELETE -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">تأكيد</h3>
+                <p id="confirmMessage" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 rounded-full">إلغاء</button>
+                <button id="confirmActionBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold py-2.5 rounded-full">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_TICKETS_KEY = 'hamra_phone_tickets_v1';
+        const STORAGE_SETTINGS_KEY = 'hamra_phone_settings_v1';
+        const STORAGE_USERS_KEY = 'hamra_phone_users_v1';
+        const STORAGE_SESSION_KEY = 'hamra_phone_session_v1';
+
+        const DEFAULT_SETTINGS = {
+            storeName: 'Hamra Phone Store',
+            address: 'Lamta, Monastir, Tunisia',
+            phone: '+216 00 000 000',
+            publicUrl: '',
+            waTemplate: 'مرحباً {customer}،\nنحيطك علماً أن جهازك ({device}) برقم تذكرة {id} في {store} أصبحت حالته: {status}.\nالسعر التقديري: {price} د.ت.'
+        };
+
+        function applySettingsToUI() {
+            document.getElementById('headerStoreName').textContent = settings.storeName;
+            document.getElementById('sidebarStoreName').textContent = settings.storeName;
+            document.getElementById('sidebarStoreAddress').textContent = settings.address;
+            document.getElementById('accountStoreName').textContent = settings.storeName;
+            document.getElementById('accountStoreAddress').textContent = settings.address;
+
+            document.getElementById('settingStoreName').value = settings.storeName;
+            document.getElementById('settingStoreAddress').value = settings.address;
+            document.getElementById('settingStorePhone').value = settings.phone || '';
+            document.getElementById('settingPublicUrl').value = settings.publicUrl || '';
+            document.getElementById('settingWaTemplate').value = settings.waTemplate || DEFAULT_SETTINGS.waTemplate;
+            window.settings = settings;
+        }
+
+        function saveTickets() {
+            localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(tickets));
+        }
+
+        // Cloud Sync Hooks called from the Firebase module
+        window.applyCloudTickets = (cloudList) => {
+            tickets = cloudList;
+            renderBoard();
+            renderCustomers();
+            renderReports();
+        };
+
+        window.applyCloudSettings = (cloudSettings) => {
+            settings = { ...DEFAULT_SETTINGS, ...cloudSettings };
+            applySettingsToUI();
+        };
+
+        window.onCloudUserLoggedIn = (userObj) => {
+            currentUser = userObj;
+            updateAuthUI();
+        };
+
+        const STATUS_MAP = {
+            new: { label: 'جديد', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', bar: 'bg-blue-500' },
+            in_progress: { label: 'قيد الصيانة', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', bar: 'bg-amber-500' },
+            ready: { label: 'جاهز للاستلام', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', bar: 'bg-emerald-500' },
+            delivered: { label: 'تم التسليم', bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-300', bar: 'bg-slate-400' }
+        };
+
+        let tickets = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let users = [];
+        let currentUser = null;
+        let pendingConfirmAction = null;
+        let currentQrTicketId = null;
+        let currentQrMode = 'whatsapp';
+        let currentQrPayload = '';
+        function init() {
+            try {
+                const savedTickets = localStorage.getItem(STORAGE_TICKETS_KEY);
+                tickets = savedTickets ? JSON.parse(savedTickets) : [];
+            } catch (e) {
+                tickets = [];
+            }
+
+            try {
+                const savedSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+                settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+            } catch (e) {
+                settings = { ...DEFAULT_SETTINGS };
+            }
+
+            try {
+                const savedUsers = localStorage.getItem(STORAGE_USERS_KEY);
+                users = savedUsers ? JSON.parse(savedUsers) : [];
+            } catch (e) {
+                users = [];
+            }
+
+            try {
+                const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
+                currentUser = savedSession ? JSON.parse(savedSession) : null;
+            } catch (e) {
+                currentUser = null;
+            }
+
+            applySettingsToUI();
+            updateAuthUI();
+            renderBoard();
+            renderCustomers();
+            renderReports();
+            checkHashForTracking();
+        }
+
+        // Auth Functions (Local Account Registration & Login)
+        function openAuthModal(mode = 'login') {
+            const modal = document.getElementById('authModal');
+            if (!modal) return;
+            switchAuthTab(mode);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('registerError').classList.add('hidden');
+        }
+
+        function switchAuthTab(mode) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabRegister = document.getElementById('authTabRegister');
+            const titleEl = document.getElementById('authModalTitle');
+
+            if (mode === 'register') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegister.className = 'bg-white text-royal shadow-xs text-xs font-extrabold py-2.5 rounded-xl transition-all';
+                tabLogin.className = 'text-slate-600 hover:text-slate-900 text-xs font-bold py-2.5 rounded-xl transition-all';
+                if (titleEl) titleEl.textContent = 'فتح حساب جديد';
+            } else {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.className = 'bg-white text-royal shadow-xs text-xs font-extrabold py-2.5 rounded-xl transition-all';
+                tabRegister.className = 'text-slate-600 hover:text-slate-900 text-xs font-bold py-2.5 rounded-xl transition-all';
+                if (titleEl) titleEl.textContent = 'تسجيل الدخول';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const storeName = document.getElementById('regStoreName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const errBox = document.getElementById('registerError');
+
+            if (window.cloudEnabled && window.cloudRegister) {
+                try {
+                    await window.cloudRegister(name, storeName, email, password);
+                    settings.storeName = storeName;
+                    applySettingsToUI();
+                    document.getElementById('registerForm').reset();
+                    errBox.classList.add('hidden');
+                    closeAuthModal();
+                    showToast(`مرحباً بك ${name}! تم إنشاء حسابك السحابي بنجاح`);
+                } catch (err) {
+                    errBox.textContent = err.code === 'auth/email-already-in-use'
+                        ? 'هذا البريد الإلكتروني مسجّل بالفعل. يمكنك تسجيل الدخول.'
+                        : (err.message || 'تعذر إنشاء الحساب، يرجى المحاولة مجدداً.');
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (users.some(u => u.email === email)) {
+                errBox.textContent = 'هذا البريد الإلكتروني مسجّل بالفعل. يمكنك تسجيل الدخول.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = {
+                id: 'USR-' + Date.now(),
+                name,
+                storeName,
+                email,
+                password
+            };
+
+            users.push(newUser);
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+
+            currentUser = { id: newUser.id, name: newUser.name, storeName: newUser.storeName, email: newUser.email };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+
+            settings.storeName = storeName;
+            localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+            applySettingsToUI();
+            updateAuthUI();
+            document.getElementById('registerForm').reset();
+            errBox.classList.add('hidden');
+            closeAuthModal();
+            showToast(`مرحباً بك ${name}! تم إنشاء حسابك بنجاح`);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const errBox = document.getElementById('loginError');
+
+            if (window.cloudEnabled && window.cloudLogin) {
+                try {
+                    await window.cloudLogin(email, password);
+                    document.getElementById('loginForm').reset();
+                    errBox.classList.add('hidden');
+                    closeAuthModal();
+                    showToast('تم تسجيل الدخول ومزامنة بياناتك بنجاح');
+                } catch (err) {
+                    errBox.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const user = users.find(u => u.email === email && u.password === password);
+            if (!user) {
+                errBox.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            currentUser = { id: user.id, name: user.name, storeName: user.storeName, email: user.email };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+
+            if (user.storeName) {
+                settings.storeName = user.storeName;
+                localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+                applySettingsToUI();
+            }
+
+            updateAuthUI();
+            document.getElementById('loginForm').reset();
+            errBox.classList.add('hidden');
+            closeAuthModal();
+            showToast(`مرحباً بعودتك ${user.name}!`);
+        }
+
+        async function logoutUser() {
+            if (window.cloudEnabled && window.cloudLogout) {
+                await window.cloudLogout();
+            }
+            currentUser = null;
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            updateAuthUI();
+            showToast('تم تسجيل الخروج بنجاح');
+        }
+
+        function updateAuthUI() {
+            const headerBtn = document.getElementById('headerAuthBtn');
+            const loggedOutCard = document.getElementById('accountLoggedOutCard');
+            const userEmailEl = document.getElementById('accountUserEmail');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const avatarEl = document.getElementById('accountAvatar');
+
+            if (currentUser) {
+                const initial = (currentUser.name || currentUser.storeName || 'H').charAt(0).toUpperCase();
+                if (headerBtn) {
+                    headerBtn.onclick = () => switchTab('account');
+                    headerBtn.innerHTML = `<i class="fa-solid fa-circle-user text-royal"></i><span class="hidden sm:inline">${currentUser.name}</span>`;
+                }
+                if (loggedOutCard) loggedOutCard.classList.add('hidden');
+                if (userEmailEl) {
+                    userEmailEl.textContent = `${currentUser.name} • ${currentUser.email}`;
+                    userEmailEl.classList.remove('hidden');
+                }
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+                if (avatarEl) avatarEl.textContent = initial;
+            } else {
+                if (headerBtn) {
+                    headerBtn.onclick = () => openAuthModal('login');
+                    headerBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-royal"></i><span class="hidden sm:inline">تسجيل الدخول</span>`;
+                }
+                if (loggedOutCard) loggedOutCard.classList.remove('hidden');
+                if (userEmailEl) {
+                    userEmailEl.textContent = '';
+                    userEmailEl.classList.add('hidden');
+                }
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+                if (avatarEl) avatarEl.textContent = (settings.storeName || 'H').charAt(0).toUpperCase();
+            }
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar || !overlay) return;
+            if (open) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('sidebar-active');
+                } else {
+                    btn.classList.remove('sidebar-active');
+                }
+            });
+
+            if (tabName === 'customers') renderCustomers();
+            if (tabName === 'reports') renderReports();
+            if (tabName === 'board') renderBoard();
+
+            toggleSidebar(false);
+        }
+
+        function openAddModal() {
+            const modal = document.getElementById('addModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            const form = document.getElementById('addDeviceForm');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            if (form) form.reset();
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            if (!modal) return;
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmAction = onConfirm;
+
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = () => {
+                if (typeof pendingConfirmAction === 'function') {
+                    pendingConfirmAction();
+                }
+                closeConfirmModal();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-bold text-white ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+            toast.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation text-rose-200' : 'fa-circle-check text-emerald-400'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3000);
+        }
+
+        function generateTicketId() {
+            let id;
+            do {
+                id = 'HP-' + Math.floor(1000 + Math.random() * 9000);
+            } while (tickets.some(t => t.id === id));
+            return id;
+        }
+
+        // Safe Base64 UTF-8 encode / decode for sharing ticket directly in URL hash (#data=...)
+        function encodeTicketData(obj) {
+            try {
+                const json = JSON.stringify(obj);
+                const bytes = new TextEncoder().encode(json);
+                let binary = '';
+                bytes.forEach(b => { binary += String.fromCharCode(b); });
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decodeTicketData(encoded) {
+            try {
+                let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+                const json = new TextDecoder().decode(bytes);
+                return JSON.parse(json);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Format clean international phone (Tunisia +216 default)
+        function cleanInternationalPhone(phoneStr) {
+            let clean = (phoneStr || '').replace(/[^0-9]/g, '');
+            if (clean.length === 8) clean = '216' + clean;
+            return clean;
+        }
+
+        // Format Tracking URL (uses publicUrl if configured + self-contained #data= payload)
+        function buildTrackingUrl(ticketOrId) {
+            const ticket = typeof ticketOrId === 'string'
+                ? tickets.find(t => t.id === ticketOrId)
+                : ticketOrId;
+
+            const base = (settings.publicUrl && settings.publicUrl.trim())
+                ? settings.publicUrl.trim().split('#')[0]
+                : window.location.href.split('#')[0];
+
+            if (!ticket) {
+                return `${base}#track=${encodeURIComponent(ticketOrId)}`;
+            }
+
+            const payload = encodeTicketData({
+                id: ticket.id,
+                c: ticket.customerName,
+                p: ticket.phone,
+                d: ticket.deviceModel,
+                i: ticket.issue,
+                pr: ticket.price,
+                s: ticket.status,
+                dt: ticket.createdAt,
+                st: settings.storeName,
+                ad: settings.address
+            });
+            return `${base}#data=${payload}`;
+        }
+
+        // Mode 1: Direct WhatsApp link to shop (always works on any phone camera)
+        function buildShopWhatsAppQrUrl(ticket) {
+            const shopPhone = cleanInternationalPhone(settings.phone);
+            const safePhone = (shopPhone && shopPhone !== '21600000000') ? shopPhone : '21622000000';
+            const text = `Suivi ${ticket.id} - ${ticket.deviceModel}`;
+            return `https://wa.me/${safePhone}?text=${encodeURIComponent(text)}`;
+        }
+
+        // Mode 2: Human-readable offline info card encoded directly in the QR
+        function buildOfflineInfoQrText(ticket) {
+            const statusEn = {
+                new: 'Nouveau / Recu',
+                in_progress: 'En cours de reparation',
+                ready: 'Pret a recuperer',
+                delivered: 'Livre'
+            }[ticket.status] || ticket.status;
+
+            return [
+                `${settings.storeName || 'Hamra Phone Store'}`,
+                `Ticket: ${ticket.id}`,
+                `Client: ${ticket.customerName}`,
+                `Appareil: ${ticket.deviceModel}`,
+                `Panne: ${ticket.issue}`,
+                `Statut: ${statusEn}`,
+                `Prix: ${Number(ticket.price).toFixed(0)} DT`,
+                `Tel: ${settings.phone || ''}`
+            ].join('\n');
+        }
+
+        function buildWhatsAppUrl(ticket) {
+            const cleanPhone = cleanInternationalPhone(ticket.phone);
+            const statusLabel = STATUS_MAP[ticket.status]?.label || ticket.status;
+            const trackUrl = buildTrackingUrl(ticket);
+            const text = (settings.waTemplate || DEFAULT_SETTINGS.waTemplate)
+                .replaceAll('{customer}', ticket.customerName)
+                .replaceAll('{device}', ticket.deviceModel)
+                .replaceAll('{id}', ticket.id)
+                .replaceAll('{status}', statusLabel)
+                .replaceAll('{price}', Number(ticket.price).toFixed(0))
+                .replaceAll('{store}', settings.storeName)
+                + `\n\nرابط تتبع الجهاز:\n${trackUrl}`;
+
+            return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+        }
+
+        // Render QR Code reliably (prefers crisp server-generated QR for full UTF-8/Arabic camera compatibility)
+        function renderQrCodeGraphic(container, data) {
+            container.innerHTML = '';
+
+            if (!data || !data.trim()) {
+                container.innerHTML = '<p class="text-xs text-rose-500 font-bold p-4">لا توجد بيانات لتوليد الرمز</p>';
+                return;
+            }
+
+            const img = document.createElement('img');
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=16&ecc=L&data=${encodeURIComponent(data)}`;
+            img.alt = 'QR Code';
+            img.className = 'w-[180px] h-[180px] object-contain mx-auto rounded-lg';
+            img.onerror = () => {
+                container.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(container, {
+                            text: data,
+                            width: 180,
+                            height: 180,
+                            colorDark: '#000000',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.L
+                        });
+                    } catch (err) {
+                        container.innerHTML = '<p class="text-xs text-rose-500 font-bold p-4">تعذر توليد رمز QR</p>';
+                    }
+                } else {
+                    container.innerHTML = '<p class="text-xs text-rose-500 font-bold p-4">تعذر تحميل رمز QR</p>';
+                }
+            };
+            container.appendChild(img);
+        }
+
+        function setQrMode(mode) {
+            currentQrMode = mode;
+            const hintMap = {
+                whatsapp: 'عند مسح الرمز بكاميرا الهاتف، يُفتح واتساب مباشرة لمراسلة المحل برقم التذكرة.',
+                info: 'يعرض الرمز كل تفاصيل الجهاز مباشرة بدون إنترنت عند مسحه بأي تطبيق QR.',
+                link: 'يحمل الرمز بيانات التذكرة داخل الرابط (Base64) لتُعرض في صفحة التتبع بدون خادم.'
+            };
+            document.getElementById('qrModeHint').textContent = hintMap[mode] || hintMap.whatsapp;
+
+            document.querySelectorAll('.qr-mode-btn').forEach(btn => {
+                if (btn.dataset.qrmode === mode) {
+                    btn.className = 'qr-mode-btn bg-white text-royal shadow-xs text-[11px] font-extrabold py-2 px-1.5 rounded-xl transition-all leading-tight';
+                } else {
+                    btn.className = 'qr-mode-btn text-slate-600 hover:text-slate-900 text-[11px] font-bold py-2 px-1.5 rounded-xl transition-all leading-tight';
+                }
+            });
+
+            if (currentQrTicketId) {
+                const ticket = tickets.find(t => t.id === currentQrTicketId);
+                if (ticket) updateQrGraphicForTicket(ticket);
+            }
+        }
+
+        function updateQrGraphicForTicket(ticket) {
+            const modeLabels = {
+                whatsapp: 'رابط واتساب',
+                info: 'نص مباشر',
+                link: 'رابط تتبع'
+            };
+
+            if (currentQrMode === 'whatsapp') {
+                currentQrPayload = buildShopWhatsAppQrUrl(ticket);
+            } else if (currentQrMode === 'info') {
+                currentQrPayload = buildOfflineInfoQrText(ticket);
+            } else {
+                currentQrPayload = buildTrackingUrl(ticket);
+            }
+
+            const previewEl = document.getElementById('qrPayloadPreview');
+            const badgeEl = document.getElementById('qrModeBadge');
+            const warningEl = document.getElementById('qrPhoneWarning');
+            const linkWarningEl = document.getElementById('qrLinkWarning');
+
+            if (previewEl) previewEl.textContent = currentQrPayload;
+            if (badgeEl) badgeEl.textContent = modeLabels[currentQrMode] || '';
+
+            if (warningEl) {
+                const cleanedShopPhone = cleanInternationalPhone(settings.phone);
+                const isPlaceholderPhone = !cleanedShopPhone || cleanedShopPhone === '21600000000';
+                if (currentQrMode === 'whatsapp' && isPlaceholderPhone) {
+                    warningEl.classList.remove('hidden');
+                } else {
+                    warningEl.classList.add('hidden');
+                }
+            }
+
+            if (linkWarningEl) {
+                const hasPublicUrl = Boolean(settings.publicUrl && settings.publicUrl.trim().startsWith('http'));
+                const isLocalOrPreview = !hasPublicUrl && !/^https?:\/\/(?!localhost|127\.0\.0\.1)/i.test(window.location.href);
+                if (currentQrMode === 'link' && isLocalOrPreview) {
+                    linkWarningEl.classList.remove('hidden');
+                } else {
+                    linkWarningEl.classList.add('hidden');
+                }
+            }
+
+            const qrBox = document.getElementById('qrCodeBox');
+            renderQrCodeGraphic(qrBox, currentQrPayload);
+        }
+
+        // QR Code Tracking Modal Functions
+        function openQrModal(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            currentQrTicketId = ticket.id;
+            const st = STATUS_MAP[ticket.status] || STATUS_MAP.new;
+
+            document.getElementById('qrStoreName').textContent = settings.storeName;
+            document.getElementById('qrStoreAddress').textContent = settings.address;
+            document.getElementById('qrTicketId').textContent = ticket.id;
+            document.getElementById('qrCustomerName').textContent = ticket.customerName;
+            document.getElementById('qrDeviceModel').textContent = ticket.deviceModel;
+            document.getElementById('qrIssue').textContent = ticket.issue;
+            document.getElementById('qrPrice').textContent = `${Number(ticket.price).toFixed(0)} د.ت`;
+
+            const badge = document.getElementById('qrStatusBadge');
+            badge.textContent = st.label;
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${st.bg} ${st.text} ${st.border}`;
+
+            document.getElementById('qrWaShareBtn').href = buildWhatsAppUrl(ticket);
+
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setQrMode(currentQrMode || 'whatsapp');
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function printQrLabel() {
+            window.print();
+        }
+
+        function previewCustomerTracking() {
+            if (!currentQrTicketId) return;
+            const ticketId = currentQrTicketId;
+            closeQrModal();
+            document.getElementById('trackInput').value = ticketId;
+            switchTab('track');
+            renderTrackResult(ticketId);
+        }
+
+        function copyTrackingLink() {
+            if (!currentQrPayload && !currentQrTicketId) return;
+            const textToCopy = currentQrPayload || buildTrackingUrl(currentQrTicketId);
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'absolute';
+            tempInput.style.left = '-9999px';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(currentQrMode === 'info' ? 'تم نسخ بطاقة المعلومات بنجاح' : 'تم نسخ الرابط بنجاح');
+            } catch (err) {
+                showToast('تعذر النسخ، يرجى المحاولة يدوياً', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Built-in Live Repair Tracking View (supports both local #track= and self-contained #data=)
+        function checkHashForTracking() {
+            const hash = window.location.hash || '';
+            if (hash.startsWith('#data=')) {
+                const encoded = hash.replace('#data=', '').trim();
+                const decoded = decodeTicketData(encoded);
+                if (decoded && decoded.id) {
+                    const localMatch = tickets.find(t => t.id.toUpperCase() === String(decoded.id).toUpperCase());
+                    const sharedTicket = localMatch || {
+                        id: decoded.id,
+                        customerName: decoded.c || '',
+                        phone: decoded.p || '',
+                        deviceModel: decoded.d || '',
+                        issue: decoded.i || '',
+                        price: decoded.pr || 0,
+                        status: decoded.s || 'new',
+                        createdAt: decoded.dt || ''
+                    };
+                    if (decoded.st) settings.storeName = decoded.st;
+                    if (decoded.ad) settings.address = decoded.ad;
+                    document.getElementById('trackInput').value = sharedTicket.id;
+                    switchTab('track');
+                    renderTrackTicketCard(sharedTicket);
+                }
+            } else if (hash.startsWith('#track=')) {
+                const ticketId = decodeURIComponent(hash.replace('#track=', '')).trim();
+                if (ticketId) {
+                    document.getElementById('trackInput').value = ticketId;
+                    switchTab('track');
+                    renderTrackResult(ticketId);
+                }
+            }
+        }
+
+        function handleTrackSearch(e) {
+            e.preventDefault();
+            const query = document.getElementById('trackInput').value.trim();
+            if (!query) return;
+            renderTrackResult(query);
+        }
+
+        function renderTrackResult(ticketId) {
+            const container = document.getElementById('trackResultContainer');
+            const normalized = ticketId.toUpperCase();
+            const ticket = tickets.find(t => t.id.toUpperCase() === normalized);
+
+            if (!ticket) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 text-center shadow-xs fade-in">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-2xl mb-4">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900">لم يتم العثور على التذكرة</h3>
+                        <p class="text-sm text-slate-500 mt-2">
+                            تأكد من صحة رقم التذكرة (<span class="font-mono font-bold text-slate-700">${ticketId}</span>) ثم حاول مرة أخرى.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            renderTrackTicketCard(ticket);
+        }
+
+        function renderTrackTicketCard(ticket) {
+            const container = document.getElementById('trackResultContainer');
+            const st = STATUS_MAP[ticket.status] || STATUS_MAP.new;
+            const steps = [
+                { key: 'new', label: 'تم الاستلام', icon: 'fa-inbox' },
+                { key: 'in_progress', label: 'قيد التصليح', icon: 'fa-screwdriver-wrench' },
+                { key: 'ready', label: 'جاهز للاستلام', icon: 'fa-circle-check' },
+                { key: 'delivered', label: 'تم التسليم', icon: 'fa-box-archive' }
+            ];
+            const currentIndex = steps.findIndex(s => s.key === ticket.status);
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+                    <div class="bg-royal text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs text-blue-200 font-bold">رقم تذكرة الصيانة</p>
+                            <h3 class="font-mono text-2xl sm:text-3xl font-extrabold tracking-wider mt-0.5">${ticket.id}</h3>
+                        </div>
+                        <span class="inline-flex items-center gap-2 bg-white text-royal font-extrabold text-sm px-4 py-2 rounded-full w-fit shadow-xs">
+                            <i class="fa-solid ${steps[currentIndex]?.icon || 'fa-mobile'}"></i>
+                            ${st.label}
+                        </span>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <!-- Visual Progress Steps -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            ${steps.map((step, idx) => {
+                                const done = idx <= currentIndex;
+                                return `
+                                    <div class="flex flex-col items-center text-center p-3 rounded-2xl border ${done ? 'bg-blue-50/70 border-royal/30 text-royal' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm mb-2 ${done ? 'bg-royal text-white shadow-sm' : 'bg-slate-200 text-slate-400'}">
+                                            <i class="fa-solid ${step.icon}"></i>
+                                        </div>
+                                        <span class="text-xs font-extrabold">${step.label}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Ticket Details -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 rounded-2xl p-5 border border-slate-100 text-sm">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block">اسم العميل</span>
+                                <span class="font-extrabold text-slate-900">${ticket.customerName}</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block">الجهاز</span>
+                                <span class="font-extrabold text-slate-900">${ticket.deviceModel}</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block">العطل / الخدمة</span>
+                                <span class="font-bold text-slate-700">${ticket.issue}</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block">السعر التقديري</span>
+                                <span class="font-extrabold text-royal text-base">${Number(ticket.price).toFixed(0)} د.ت</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <span class="text-xs text-slate-400 font-bold">تاريخ التسجيل: ${ticket.createdAt}</span>
+                            <button onclick="openQrModal('${ticket.id}')" class="bg-royal hover:bg-royal-dark text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-qrcode"></i>
+                                عرض / طباعة بطاقة QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Add New Device
+        function addDevice(e) {
+            e.preventDefault();
+            const newTicket = {
+                id: generateTicketId(),
+                customerName: document.getElementById('inputCustomerName').value.trim(),
+                phone: document.getElementById('inputCustomerPhone').value.trim(),
+                deviceModel: document.getElementById('inputDeviceModel').value.trim(),
+                imei: document.getElementById('inputImei').value.trim(),
+                issue: document.getElementById('inputIssue').value.trim(),
+                price: parseFloat(document.getElementById('inputPrice').value) || 0,
+                status: document.getElementById('inputStatus').value,
+                notes: document.getElementById('inputNotes').value.trim(),
+                createdAt: new Date().toLocaleDateString('ar-TN'),
+                createdAtMs: Date.now()
+            };
+
+            tickets.unshift(newTicket);
+            saveTickets();
+            if (window.cloudEnabled && window.cloudSaveTicket) {
+                window.cloudSaveTicket(newTicket).catch(err => console.error('Cloud save error:', err));
+            }
+            closeAddModal();
+            renderBoard();
+            renderCustomers();
+            renderReports();
+            showToast(`تم تسجيل الجهاز ${newTicket.id} بنجاح`);
+        }
+
+        // Update Status
+        function updateStatus(id, newStatus) {
+            const ticket = tickets.find(t => t.id === id);
+            if (ticket) {
+                ticket.status = newStatus;
+                saveTickets();
+                if (window.cloudEnabled && window.cloudSaveTicket) {
+                    window.cloudSaveTicket(ticket).catch(err => console.error('Cloud update error:', err));
+                }
+                renderBoard();
+                renderReports();
+                const trackInputEl = document.getElementById('trackInput');
+                if (trackInputEl && trackInputEl.value.trim().toUpperCase() === id.toUpperCase()) {
+                    renderTrackTicketCard(ticket);
+                }
+                showToast(`تم تحديث حالة ${id} إلى "${STATUS_MAP[newStatus].label}"`);
+            }
+        }
+
+        // Delete Ticket
+        function deleteTicket(id) {
+            openConfirmModal(
+                'حذف تذكرة الصيانة',
+                `هل أنت متأكد من حذف الجهاز رقم ${id} نهائياً؟`,
+                () => {
+                    tickets = tickets.filter(t => t.id !== id);
+                    saveTickets();
+                    if (window.cloudEnabled && window.cloudDeleteTicket) {
+                        window.cloudDeleteTicket(id).catch(err => console.error('Cloud delete error:', err));
+                    }
+                    renderBoard();
+                    renderCustomers();
+                    renderReports();
+                    showToast('تم حذف التذكرة بنجاح');
+                }
+            );
+        }
+
+        // Render Board
+        function renderBoard() {
+            const container = document.getElementById('devicesContainer');
+            const emptyState = document.getElementById('emptyState');
+            const heading = document.getElementById('boardHeading');
+            const searchQuery = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            // Update Stats
+            const total = tickets.length;
+            const active = tickets.filter(t => t.status === 'new' || t.status === 'in_progress').length;
+            const ready = tickets.filter(t => t.status === 'ready').length;
+            const delivered = tickets.filter(t => t.status === 'delivered').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statActive').textContent = active;
+            document.getElementById('statReady').textContent = ready;
+            document.getElementById('statDelivered').textContent = delivered;
+
+            const badge = document.getElementById('sidebarCountBadge');
+            if (active + ready > 0) {
+                badge.textContent = active + ready;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            heading.textContent = total === 0 ? 'لا أجهزة في المحل' : `لوحة الأجهزة (${total})`;
+
+            // Filter Tickets
+            const filtered = tickets.filter(t => {
+                const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
+                const matchesSearch = !searchQuery ||
+                    t.id.toLowerCase().includes(searchQuery) ||
+                    t.customerName.toLowerCase().includes(searchQuery) ||
+                    t.phone.toLowerCase().includes(searchQuery) ||
+                    t.deviceModel.toLowerCase().includes(searchQuery) ||
+                    (t.imei && t.imei.toLowerCase().includes(searchQuery));
+                return matchesStatus && matchesSearch;
+            });
+
+            if (tickets.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300 mb-3"></i>
+                        <p class="font-bold">لا توجد أجهزة مطابقة لبحثك</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const st = STATUS_MAP[t.status] || STATUS_MAP.new;
+                const waUrl = buildWhatsAppUrl(t);
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:shadow-md transition-all">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Right side: Device & Customer info -->
+                        <div class="flex items-start gap-4 flex-1 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-royal flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-mobile-screen"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${t.id}</span>
+                                    <h3 class="text-base font-extrabold text-slate-900 truncate">${t.deviceModel}</h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.bg} ${st.text} ${st.border}">
+                                        ${st.label}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-1 font-medium">
+                                    <i class="fa-solid fa-wrench text-slate-400 text-xs ml-1.5"></i>${t.issue}
+                                </p>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
+                                    <span class="font-bold text-slate-700">
+                                        <i class="fa-regular fa-user ml-1 text-slate-400"></i>${t.customerName}
+                                    </span>
+                                    <span dir="ltr" class="font-semibold">
+                                        <i class="fa-solid fa-phone ml-1 text-slate-400"></i>${t.phone}
+                                    </span>
+                                    ${t.imei ? `<span dir="ltr" class="font-mono text-[11px] bg-slate-50 px-2 py-0.5 rounded border border-slate-200">IMEI: ${t.imei}</span>` : ''}
+                                    <span><i class="fa-regular fa-calendar ml-1 text-slate-400"></i>${t.createdAt}</span>
+                                </div>
+                                ${t.notes ? `<p class="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-1.5 mt-2 border border-slate-100"><i class="fa-regular fa-note-sticky ml-1"></i>${t.notes}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Left side: Price & Actions -->
+                        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+                            <div class="text-right lg:text-left ml-2">
+                                <span class="block text-[11px] text-slate-400 font-bold">السعر التقديري</span>
+                                <span class="text-lg font-extrabold text-royal">${Number(t.price).toFixed(0)} <span class="text-xs">د.ت</span></span>
+                            </div>
+
+                            <select onchange="updateStatus('${t.id}', this.value)"
+                                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-royal cursor-pointer">
+                                <option value="new" ${t.status === 'new' ? 'selected' : ''}>جديد</option>
+                                <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>قيد الصيانة</option>
+                                <option value="ready" ${t.status === 'ready' ? 'selected' : ''}>جاهز للاستلام</option>
+                                <option value="delivered" ${t.status === 'delivered' ? 'selected' : ''}>تم التسليم</option>
+                            </select>
+
+                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>واتساب</span>
+                            </a>
+
+                            <button onclick="openQrModal('${t.id}')" title="بطاقة التتبع QR Code"
+                                class="${t.status === 'in_progress' ? 'bg-royal text-white shadow-sm ring-2 ring-royal/25' : 'bg-blue-50 text-royal border border-blue-200 hover:bg-royal hover:text-white'} text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-qrcode text-sm"></i>
+                                <span>QR التتبع</span>
+                            </button>
+
+                            <button onclick="deleteTicket('${t.id}')" title="حذف التذكرة"
+                                class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all">
+                                <i class="fa-regular fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Render Customers Tab
+        function renderCustomers() {
+            const tbody = document.getElementById('customersTableBody');
+            const empty = document.getElementById('customersEmpty');
+            const badge = document.getElementById('customersCountBadge');
+
+            const customerMap = new Map();
+            tickets.forEach(t => {
+                const key = t.phone.replace(/\s+/g, '');
+                if (!customerMap.has(key)) {
+                    customerMap.set(key, {
+                        name: t.customerName,
+                        phone: t.phone,
+                        count: 1,
+                        lastDevice: t.deviceModel
+                    });
+                } else {
+                    customerMap.get(key).count += 1;
+                }
+            });
+
+            const list = Array.from(customerMap.values());
+            badge.innerHTML = `<i class="fa-solid fa-users text-royal"></i><span>${list.length} عميل</span>`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            tbody.innerHTML = list.map(c => {
+                let cleanPhone = c.phone.replace(/[^0-9]/g, '');
+                if (cleanPhone.length === 8) cleanPhone = '216' + cleanPhone;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-4 font-bold text-slate-900">${c.name}</td>
+                        <td class="px-5 py-4 font-mono text-slate-600" dir="ltr" style="text-align:right;">${c.phone}</td>
+                        <td class="px-5 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-royal">
+                                ${c.count} جهاز
+                            </span>
+                        </td>
+                        <td class="px-5 py-4 text-slate-600">${c.lastDevice}</td>
+                        <td class="px-5 py-4 text-center">
+                            <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-500 px-3 py-1.5 rounded-full text-xs font-bold transition-all">
+                                <i class="fa-brands fa-whatsapp"></i>
+                                مراسلة
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Reports Tab
+        function renderReports() {
+            const totalRev = tickets.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+            const completedRev = tickets
+                .filter(t => t.status === 'ready' || t.status === 'delivered')
+                .reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+            const pendingRev = totalRev - completedRev;
+
+            document.getElementById('reportTotalRev').textContent = `${totalRev.toFixed(3)} د.ت`;
+            document.getElementById('reportCompletedRev').textContent = `${completedRev.toFixed(3)} د.ت`;
+            document.getElementById('reportPendingRev').textContent = `${pendingRev.toFixed(3)} د.ت`;
+
+            const container = document.getElementById('statusBarsContainer');
+            const totalCount = tickets.length || 1;
+
+            container.innerHTML = Object.entries(STATUS_MAP).map(([key, meta]) => {
+                const count = tickets.filter(t => t.status === key).length;
+                const percent = Math.round((count / totalCount) * 100);
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-sm font-bold mb-1.5">
+                            <span class="text-slate-700">${meta.label}</span>
+                            <span class="text-slate-500">${count} جهاز (${tickets.length ? percent : 0}%)</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${meta.bar} rounded-full transition-all duration-500" style="width: ${tickets.length ? percent : 0}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Settings
+        function saveSettings(e) {
+            e.preventDefault();
+            settings = {
+                storeName: document.getElementById('settingStoreName').value.trim() || DEFAULT_SETTINGS.storeName,
+                address: document.getElementById('settingStoreAddress').value.trim() || DEFAULT_SETTINGS.address,
+                phone: document.getElementById('settingStorePhone').value.trim(),
+                publicUrl: document.getElementById('settingPublicUrl').value.trim(),
+                waTemplate: document.getElementById('settingWaTemplate').value.trim() || DEFAULT_SETTINGS.waTemplate
+            };
+            localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+            if (window.cloudEnabled && window.cloudSaveSettings) {
+                window.cloudSaveSettings(settings).catch(err => console.error('Cloud settings error:', err));
+            }
+            applySettingsToUI();
+            showToast('تم حفظ إعدادات المحل بنجاح');
+        }
+
+        function resetSettings() {
+            settings = { ...DEFAULT_SETTINGS };
+            localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+            applySettingsToUI();
+            showToast('تم استعادة الإعدادات الافتراضية');
+        }
+
+        // Demo Data Loader
+        function loadDemoData() {
+            const demoTickets = [
+                {
+                    id: 'HP-4821',
+                    customerName: 'أحمد بن يوسف',
+                    phone: '+216 22 456 789',
+                    deviceModel: 'iPhone 14 Pro',
+                    imei: '356841092345123',
+                    issue: 'تغيير شاشة OLED أصلية',
+                    price: 480,
+                    status: 'ready',
+                    notes: 'تم اختبار اللمس و Face ID بنجاح',
+                    createdAt: new Date().toLocaleDateString('ar-TN')
+                },
+                {
+                    id: 'HP-3910',
+                    customerName: 'مريم الطرابلسي',
+                    phone: '+216 55 123 987',
+                    deviceModel: 'Samsung Galaxy A54',
+                    imei: '358912045678321',
+                    issue: 'تغيير بطارية + منفذ شحن Type-C',
+                    price: 135,
+                    status: 'in_progress',
+                    notes: 'في انتظار تجربة الشحن السريع',
+                    createdAt: new Date().toLocaleDateString('ar-TN')
+                },
+                {
+                    id: 'HP-7204',
+                    customerName: 'ياسين المولهي',
+                    phone: '+216 98 334 512',
+                    deviceModel: 'Redmi Note 13',
+                    imei: '',
+                    issue: 'تسجيل IMEI (سجلني) + تحديث نظام',
+                    price: 60,
+                    status: 'new',
+                    notes: 'العميل سيعود مساءً',
+                    createdAt: new Date().toLocaleDateString('ar-TN')
+                },
+                {
+                    id: 'HP-1195',
+                    customerName: 'سيف الدين العريبي',
+                    phone: '+216 29 778 210',
+                    deviceModel: 'iPhone 11',
+                    imei: '354498123456001',
+                    issue: 'استبدال البطارية (100% صحة)',
+                    price: 95,
+                    status: 'delivered',
+                    notes: 'ضمان شهر على البطارية',
+                    createdAt: new Date().toLocaleDateString('ar-TN')
+                }
+            ];
+
+            tickets = [...demoTickets, ...tickets];
+            saveTickets();
+            renderBoard();
+            renderCustomers();
+            renderReports();
+            showToast('تم تحميل 4 أجهزة تجريبية بنجاح');
+        }
+
+        // Export Backup
+        function exportData() {
+            const dataStr = JSON.stringify({ settings, tickets }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hamra-phone-store-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل النسخة الاحتياطية');
+        }
+
+        // Clear All
+        function confirmClearAll() {
+            openConfirmModal(
+                'مسح جميع البيانات',
+                'سيتم حذف جميع تذاكر الصيانة المسجلة نهائياً من هذا المتصفح. هل أنت متأكد؟',
+                () => {
+                    tickets = [];
+                    saveTickets();
+                    renderBoard();
+                    renderCustomers();
+                    renderReports();
+                    showToast('تم مسح جميع التذاكر بنجاح');
+                }
+            );
+        }
+
+        // Boot
+        window.addEventListener('DOMContentLoaded', init);
+        window.addEventListener('hashchange', checkHashForTracking);
+    </script>
+</body>
+</html>
